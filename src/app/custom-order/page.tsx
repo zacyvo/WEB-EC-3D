@@ -173,6 +173,16 @@ export default function CustomOrderPage() {
         </Box>
       </Box>
 
+      <Alert severity="info" icon={false} sx={{ mb: 3, borderRadius: 2 }}>
+        <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>Cách báo giá</Typography>
+        <Typography variant="body2" sx={{ lineHeight: 1.7 }}>
+          Sản phẩm thiết kế riêng được báo giá cho từng yêu cầu, <strong>miễn phí</strong>. Giá phụ thuộc kích
+          thước, độ phức tạp của mẫu, chất liệu, phụ kiện và số lượng. Báo giá (xem tại &quot;Yêu cầu của tôi&quot;
+          hoặc qua Zalo, email) ghi rõ giá sản phẩm đã bao gồm thuế, phí vận chuyển, thời gian sản xuất và điều
+          kiện thanh toán (đặt cọc, nếu có). Chúng tôi chỉ sản xuất sau khi bạn đồng ý báo giá.
+        </Typography>
+      </Alert>
+
       {/* Link to my requests */}
       <Box sx={{ mb: 3, display: 'flex', justifyContent: 'flex-end' }}>
         <Button

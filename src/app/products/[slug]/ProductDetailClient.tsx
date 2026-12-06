@@ -16,6 +16,7 @@ import InventoryOutlinedIcon from '@mui/icons-material/InventoryOutlined';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutlined';
 import { useCartStore } from '@/lib/store/cart.store';
 import { formatCurrency } from '@/lib/utils';
+import { PriceNote } from '@/components/product/PriceNote';
 import { priceFor, priceRange } from '@/lib/variant-price';
 import QuantityStepper from '@/components/ui/QuantityStepper';
 import type { Product } from '@/types';
@@ -193,11 +194,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
             {hasDiscount && <Typography variant="h6" color="text.disabled" sx={{ textDecoration: 'line-through' }}>{formatCurrency(price.sellingPrice)}</Typography>}
           </Stack>
           {hasPriceRange && (
-            <Typography variant="body2" color="text.secondary" sx={{ mb: hasDiscount ? 0.5 : 3 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
               Giá theo phân loại: {formatCurrency(range.min)} – {formatCurrency(range.max)}
             </Typography>
           )}
-          {hasDiscount && <Typography variant="body2" color="success.main" sx={{ mb: 3, fontWeight: 600  }}>Tiết kiệm {product.discountPercent}% · {formatCurrency(price.sellingPrice - price.finalPrice)}</Typography>}
+          {hasDiscount && <Typography variant="body2" color="success.main" sx={{ mb: 0.5, fontWeight: 600  }}>Tiết kiệm {product.discountPercent}% · {formatCurrency(price.sellingPrice - price.finalPrice)}</Typography>}
+          <PriceNote sx={{ mb: 3 }} />
 
           <Stack direction="row" spacing={1.5} sx={{ mb: 4, alignItems: 'center'  }}>
             <Chip

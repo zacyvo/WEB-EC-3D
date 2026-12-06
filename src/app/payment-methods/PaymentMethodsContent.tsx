@@ -186,7 +186,7 @@ export default function PaymentMethodsContent() {
                         </Link>
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        📍 Địa chỉ: {STORE.address}
+                        📍 Địa chỉ trụ sở: {STORE.address}
                       </Typography>
                     </Stack>
                   </Box>
@@ -207,6 +207,11 @@ export default function PaymentMethodsContent() {
           <Link href="/return-policy" style={{ color: 'inherit' }}>
             <Typography variant="body2" color="text.secondary">
               Chính sách bảo hành đổi trả
+            </Typography>
+          </Link>
+          <Link href="/complaint-policy" style={{ color: 'inherit' }}>
+            <Typography variant="body2" color="text.secondary">
+              Chính sách giải quyết khiếu nại
             </Typography>
           </Link>
           <Link href="/contact" style={{ color: 'inherit' }}>

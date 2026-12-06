@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Box, Container, Typography, Stack, Divider, alpha } from '@mui/material';
 import { STORE, STORE_OWNER_LINES } from '@/lib/store-config';
 
-const LAST_UPDATED = '02/11/2026';
+const LAST_UPDATED = '06/12/2026';
 const SITE = STORE.website.replace(/^https?:\/\//, '').replace(/\/+$/, '');
 
 type ContentItem = { subtitle?: string; body: string };
@@ -46,6 +46,14 @@ const SECTIONS: Section[] = [
       {
         subtitle: 'Đặt hàng và giao hàng',
         body: 'Họ tên, số điện thoại và địa chỉ người nhận, sản phẩm, số lượng, giá trị đơn hàng, mã giảm giá đã dùng, ghi chú, lịch sử trạng thái đơn hàng, yêu cầu hủy đơn và lý do.',
+      },
+      {
+        subtitle: 'Đặt hàng không đăng nhập',
+        body: 'Nếu bạn đặt hàng không cần tài khoản, hệ thống tạo hồ sơ khách theo số điện thoại người nhận để gắn đơn hàng, cùng link xem đơn và mã bảo mật (mã chỉ lưu dạng mã hóa một chiều). Khi bạn tra cứu đơn bằng số nhà, tên đường, hệ thống chỉ dùng thông tin này để đối chiếu với địa chỉ trên đơn.',
+      },
+      {
+        subtitle: 'Khiếu nại, yêu cầu hỗ trợ',
+        body: 'Nội dung phản ánh, khiếu nại, hình ảnh, video và thông tin liên hệ bạn gửi qua email, Zalo, điện thoại hoặc trên website.',
       },
       {
         subtitle: 'Thanh toán',
@@ -184,7 +192,8 @@ const SECTIONS: Section[] = [
     list: [
       'Dữ liệu tài khoản: trong thời gian tài khoản còn hoạt động',
       'Dữ liệu đơn hàng, thanh toán, hóa đơn: theo thời hạn lưu trữ chứng từ kế toán, hóa đơn mà pháp luật về kế toán, thuế yêu cầu (có thể đến 10 năm)',
-      'Hình ảnh, thông tin trả hàng và tài khoản nhận hoàn tiền: lưu cùng hồ sơ đơn hàng để đối chiếu, giải quyết khiếu nại',
+      'Hình ảnh, thông tin trả hàng, khiếu nại và tài khoản nhận hoàn tiền: lưu cùng hồ sơ đơn hàng để đối chiếu, giải quyết khiếu nại',
+      'Nội dung, hình ảnh gửi để thiết kế theo yêu cầu: trong thời gian xử lý yêu cầu và bảo hành sản phẩm; bạn có thể yêu cầu xóa khi không còn giao dịch',
       'Nhật ký kỹ thuật và nhật ký thao tác: trong thời gian cần thiết cho vận hành, bảo mật và đối soát',
     ],
     afterList: [
@@ -196,7 +205,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: '10',
-    title: '10. Quyền của bạn',
+    title: '10. Quyền của bạn và cách yêu cầu xem, sửa, xóa dữ liệu',
     content: [
       {
         body: 'Với tư cách chủ thể dữ liệu, bạn có quyền:',
@@ -205,13 +214,22 @@ const SECTIONS: Section[] = [
     list: [
       'Được biết về hoạt động xử lý dữ liệu cá nhân của mình',
       'Đồng ý hoặc không đồng ý, rút lại sự đồng ý cho việc xử lý dữ liệu (riêng tin khuyến mãi có thể tự bật/tắt tại trang Hồ sơ)',
-      'Xem, chỉnh sửa hoặc yêu cầu chỉnh sửa dữ liệu (thông tin tài khoản, địa chỉ có thể tự sửa tại trang Hồ sơ)',
+      'Xem, chỉnh sửa hoặc yêu cầu chỉnh sửa dữ liệu',
       'Yêu cầu cung cấp, xóa, hạn chế xử lý dữ liệu cá nhân; phản đối việc xử lý dữ liệu cho mục đích quảng cáo',
       'Khiếu nại, tố cáo, khởi kiện và yêu cầu bồi thường thiệt hại theo quy định của pháp luật',
     ],
     afterList: [
       {
-        body: 'Để thực hiện các quyền trên, vui lòng gửi yêu cầu qua email hoặc điện thoại tại Mục 13. Chúng tôi có thể đề nghị bạn xác minh danh tính (ví dụ: gửi yêu cầu từ email của tài khoản) để bảo vệ dữ liệu của bạn, và sẽ phản hồi trong thời hạn theo quy định của pháp luật.',
+        subtitle: 'Tự thực hiện trên website',
+        body: 'Đăng nhập và vào trang Hồ sơ để xem thông tin tài khoản; sửa họ tên, ngày sinh, mật khẩu và sổ địa chỉ giao hàng; bật/tắt nhận tin khuyến mãi; hoặc xóa tài khoản (xác nhận bằng mã gửi qua email). Lịch sử đơn hàng xem tại mục "Đơn hàng của tôi". Email và số điện thoại đã lưu của tài khoản không tự sửa được trên website — vui lòng gửi yêu cầu theo hướng dẫn dưới đây.',
+      },
+      {
+        subtitle: 'Gửi yêu cầu cho chúng tôi',
+        body: `Với các yêu cầu khác (cung cấp bản sao dữ liệu, sửa thông tin trên đơn hàng hoặc hóa đơn, xóa hẳn dữ liệu, hạn chế xử lý, rút lại sự đồng ý), vui lòng gửi email tới ${STORE.email} với tiêu đề "Yêu cầu về dữ liệu cá nhân", nêu rõ yêu cầu và dữ liệu liên quan; hoặc liên hệ qua Zalo, điện thoại tại Mục 13. Để bảo vệ dữ liệu của bạn, chúng tôi xác minh người yêu cầu: gửi từ email của tài khoản, hoặc cung cấp số điện thoại và mã đơn hàng (với đơn đặt không đăng nhập).`,
+      },
+      {
+        subtitle: 'Thời hạn và chi phí',
+        body: 'Chúng tôi xác nhận đã nhận yêu cầu trong vòng 24 giờ và thực hiện trong vòng 72 giờ kể từ khi xác minh xong, không thu phí. Trường hợp không thể thực hiện toàn bộ yêu cầu (ví dụ: chứng từ đơn hàng, hóa đơn phải lưu giữ theo quy định về kế toán, thuế), chúng tôi thông báo rõ lý do và phần dữ liệu được giữ lại.',
       },
     ],
   },
@@ -361,13 +379,19 @@ export default function PrivacyPolicyContent() {
                         </Link>
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        📞 Điện thoại / Zalo:{' '}
+                        📞 Điện thoại:{' '}
                         <Link href={`tel:${STORE.phone}`} style={{ color: 'inherit', fontWeight: 600 }}>
                           {STORE.phone}
                         </Link>
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        📍 Địa chỉ: {STORE.address}
+                        💬 Zalo:{' '}
+                        <Link href={STORE.zalo} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', fontWeight: 600 }}>
+                          {STORE.phone}
+                        </Link>
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        📍 Địa chỉ trụ sở: {STORE.address}
                       </Typography>
                     </Stack>
                   </Box>
@@ -398,6 +422,11 @@ export default function PrivacyPolicyContent() {
           <Link href="/return-policy" style={{ color: 'inherit' }}>
             <Typography variant="body2" color="text.secondary">
               Chính sách bảo hành đổi trả
+            </Typography>
+          </Link>
+          <Link href="/complaint-policy" style={{ color: 'inherit' }}>
+            <Typography variant="body2" color="text.secondary">
+              Chính sách giải quyết khiếu nại
             </Typography>
           </Link>
           <Link href="/contact" style={{ color: 'inherit' }}>

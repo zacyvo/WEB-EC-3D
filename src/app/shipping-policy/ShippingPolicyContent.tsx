@@ -6,7 +6,7 @@ import { STORE } from '@/lib/store-config';
 import { formatCurrency } from '@/lib/utils';
 import { SHIPPING_FEE_HCM, SHIPPING_FEE_OTHER } from '@/lib/shipping-fee';
 
-const LAST_UPDATED = '02/11/2026';
+const LAST_UPDATED = '06/12/2026';
 
 type ContentItem = { subtitle?: string; body: string };
 type Section = {
@@ -70,7 +70,7 @@ const SECTIONS: Section[] = [
     title: '4. Phí vận chuyển',
     content: [
       {
-        body: `Phí vận chuyển đồng giá theo địa chỉ nhận hàng: ${formatCurrency(SHIPPING_FEE_HCM)}/đơn trong TP. Hồ Chí Minh và ${formatCurrency(SHIPPING_FEE_OTHER)}/đơn cho các tỉnh, thành phố khác. Phí vận chuyển luôn được hiển thị tại trang Thanh toán và trong tổng tiền trước khi bạn bấm "Đặt hàng"; nếu chính sách phí thay đổi, mức phí mới cũng được hiển thị tại bước này — không phát sinh khoản thu nào khác khi giao hàng.`,
+        body: `Giá sản phẩm niêm yết trên Website đã bao gồm thuế nhưng chưa bao gồm phí vận chuyển. Phí vận chuyển đồng giá theo địa chỉ nhận hàng: ${formatCurrency(SHIPPING_FEE_HCM)}/đơn trong TP. Hồ Chí Minh và ${formatCurrency(SHIPPING_FEE_OTHER)}/đơn cho các tỉnh, thành phố khác. Phí vận chuyển luôn được hiển thị tại trang Thanh toán và trong tổng tiền trước khi bạn bấm "Đặt hàng"; nếu chính sách phí thay đổi, mức phí mới cũng được hiển thị tại bước này — không phát sinh khoản thu nào khác khi giao hàng.`,
       },
       {
         body: 'Chi phí gửi trả hàng (nếu có) được áp dụng theo Chính sách bảo hành đổi trả.',
@@ -252,7 +252,7 @@ export default function ShippingPolicyContent() {
                         </Link>
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        📍 Địa chỉ: {STORE.address}
+                        📍 Địa chỉ trụ sở: {STORE.address}
                       </Typography>
                     </Stack>
                   </Box>
@@ -268,6 +268,11 @@ export default function ShippingPolicyContent() {
           <Link href="/return-policy" style={{ color: 'inherit' }}>
             <Typography variant="body2" color="primary" sx={{ fontWeight: 600 }}>
               Chính sách bảo hành đổi trả →
+            </Typography>
+          </Link>
+          <Link href="/complaint-policy" style={{ color: 'inherit' }}>
+            <Typography variant="body2" color="text.secondary">
+              Chính sách giải quyết khiếu nại
             </Typography>
           </Link>
           <Link href="/payment-methods" style={{ color: 'inherit' }}>

@@ -617,12 +617,15 @@ export default function CheckoutPage() {
 
                 <Divider sx={{ mb: 2 }} />
 
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                   <Typography sx={{ fontWeight: 700 }}>Tổng cộng</Typography>
                   <Typography color="primary.main" variant="h6" sx={{ fontWeight: 700 }}>
                     {formatCurrency(grandTotal)}
                   </Typography>
                 </Box>
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'right', mb: 3 }}>
+                  Đã bao gồm thuế. Không phát sinh thêm chi phí khi nhận hàng.
+                </Typography>
 
                 <FormControlLabel
                   control={

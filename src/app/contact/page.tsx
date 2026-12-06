@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
-import { STORE } from '@/lib/store-config';
+import { STORE, STORE_OWNER_LINES } from '@/lib/store-config';
 import { CONTACT_CHANNELS as CHANNELS } from '@/lib/contact-channels';
 
 export default function ContactPage() {
@@ -189,6 +189,34 @@ export default function ContactPage() {
             </Stack>
           </Grid>
 
+          {/* Website owner identity — công khai theo quy định thương mại điện tử */}
+          <Grid size={{ xs: 12, md: 8 }}>
+            <Paper elevation={0} sx={{ p: 3, border: '1px solid', borderColor: 'divider', borderRadius: 4, height: '100%' }}>
+              <Box sx={{ display: 'flex', gap: 1.5 }}>
+                <Box sx={{ width: 40, height: 40, borderRadius: 2.5, bgcolor: alpha('#FF3B30', 0.08), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <LocationOnOutlinedIcon sx={{ color: '#FF3B30', fontSize: 20 }} />
+                </Box>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.75 }}>Thông tin hộ kinh doanh</Typography>
+                  <Stack spacing={0.5}>
+                    {STORE_OWNER_LINES.map((line) => (
+                      <Typography key={line.label} variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.6 }}>
+                        {line.label}: <Box component="strong" sx={{ color: 'text.primary' }}>{line.value}</Box>
+                      </Typography>
+                    ))}
+                  </Stack>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5, lineHeight: 1.6 }}>
+                    Phản ánh, khiếu nại được tiếp nhận qua các kênh trên và giải quyết theo{' '}
+                    <Link href="/complaint-policy" style={{ color: '#007AFF', fontWeight: 600 }}>
+                      Chính sách giải quyết khiếu nại
+                    </Link>
+                    .
+                  </Typography>
+                </Box>
+              </Box>
+            </Paper>
+          </Grid>
+
           {/* Map placeholder */}
           {/* <Grid size={{ xs: 12, md: 8 }}>
             <Paper
@@ -267,6 +295,7 @@ export default function ContactPage() {
             {[
               { label: 'Câu hỏi thường gặp', href: '/faq' },
               { label: 'Hướng dẫn đặt hàng', href: '/order-guide' },
+              { label: 'Giải quyết khiếu nại', href: '/complaint-policy' },
               { label: 'Sản phẩm', href: '/products' },
             ].map(({ label, href }) => (
               <Button

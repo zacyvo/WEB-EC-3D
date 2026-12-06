@@ -3,7 +3,9 @@ import { Suspense } from 'react';
 import { Container, Box, Typography, Grid, Skeleton } from '@mui/material';
 import { HomeHero, HomePromoBanners, useHomeBanners } from '@/components/layout/HomeBanners';
 import type { HomeBanner } from '@/lib/banners';
-import { ProductGrid } from '@/components/product/ProductGrid';
+import { ProductGrid, ProductGridList } from '@/components/product/ProductGrid';
+import { PriceNote } from '@/components/product/PriceNote';
+import type { ProductPage } from '@/lib/product-list';
 import { CategoryFilter } from '@/components/product/CategoryFilter';
 import { FeaturesSection } from '@/components/layout/FeaturesSection';
 import { GuideBanner } from '@/components/layout/GuideBanner';
@@ -11,7 +13,13 @@ import { PartnershipBanner } from '@/components/layout/PartnershipBanner';
 import { IdeaToRealitySection } from '@/components/layout/IdeaToRealitySection';
 import { SocialConnectSection } from '@/components/layout/SocialConnectSection';
 
-export function HomePageClient({ initialBanners }: { initialBanners: HomeBanner[] | null }) {
+export function HomePageClient({
+  initialBanners,
+  initialProducts,
+}: {
+  initialBanners: HomeBanner[] | null;
+  initialProducts: ProductPage | null;
+}) {
   const banners = useHomeBanners(initialBanners);
   return (
     <>
@@ -21,12 +29,19 @@ export function HomePageClient({ initialBanners }: { initialBanners: HomeBanner[
         <Box sx={{ mb: 4 }}>
           <Typography variant="h4" gutterBottom sx={{ fontWeight: 700 }}>Sản phẩm nổi bật</Typography>
           <Typography variant="body1" color="text.secondary">Khám phá bộ sưu tập đèn in 3D handcraft của chúng tôi</Typography>
+          <PriceNote variant="caption" sx={{ mt: 1 }} />
         </Box>
         <Suspense fallback={<CategoryFilterSkeleton />}>
           <CategoryFilter />
         </Suspense>
-        <Suspense fallback={<ProductGridSkeleton />}>
-          <ProductGrid variant="preview" />
+        <Suspense
+          fallback={
+            initialProducts?.data.length
+              ? <ProductGridList products={initialProducts.data} variant="preview" />
+              : <ProductGridSkeleton />
+          }
+        >
+          <ProductGrid variant="preview" initialData={initialProducts} />
         </Suspense>
       </Container>
 

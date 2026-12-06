@@ -22,6 +22,7 @@ import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import { formatCurrency } from '@/lib/utils';
 import { SHIPPING_FEE_HCM, SHIPPING_FEE_OTHER } from '@/lib/shipping-fee';
+import { STORE } from '@/lib/store-config';
 
 // ── Visual mockup component (replaces screenshots) ──────────────────────────
 
@@ -163,6 +164,22 @@ const CATEGORIES: Category[] = [
         ),
       },
       {
+        q: 'Sản phẩm thiết kế riêng được báo giá như thế nào?',
+        a: (
+          <>
+            Hàng thiết kế riêng không có giá niêm yết sẵn. Bạn gửi mô tả (kích thước, màu sắc, số lượng, ảnh
+            tham khảo) tại trang{' '}
+            <Link href="/custom-order" style={{ color: '#007AFF', fontWeight: 600 }}>
+              Thiết kế theo yêu cầu
+            </Link>{' '}
+            hoặc qua Zalo, email. Shop tư vấn và gửi <strong>báo giá miễn phí</strong>, ghi rõ giá sản phẩm (đã
+            bao gồm thuế), phí vận chuyển, thời gian sản xuất và điều kiện thanh toán (đặt cọc, nếu có). Giá phụ
+            thuộc kích thước, độ phức tạp của mẫu, chất liệu, phụ kiện và số lượng. Shop chỉ sản xuất sau khi bạn
+            đồng ý báo giá.
+          </>
+        ),
+      },
+      {
         q: 'Đèn có bao gồm bóng đèn và dây điện không?',
         a: 'Đa số sản phẩm được bán kèm bộ đế đèn LED (nguồn USB), dây nguồn và bóng đèn phù hợp. Một số mẫu trang trí thuần túy không có bóng. Vui lòng đọc kỹ mô tả sản phẩm trước khi đặt hàng.',
       },
@@ -253,6 +270,10 @@ const CATEGORIES: Category[] = [
         a: 'Bạn chuyển trực tiếp vào tài khoản ngân hàng của shop hiển thị trên website, bằng mã VietQR đã điền sẵn số tiền và nội dung chuyển khoản riêng của đơn. Shop kiểm tra tài khoản và xác nhận thanh toán; trạng thái "Đã thanh toán" được cập nhật trên trang đơn hàng. Shop không bao giờ yêu cầu chuyển vào tài khoản khác hay cung cấp mã OTP, mật khẩu ngân hàng.',
       },
       {
+        q: 'Giá trên website đã bao gồm thuế và phí vận chuyển chưa?',
+        a: `Giá sản phẩm niêm yết trên website đã bao gồm thuế. Giá chưa bao gồm phí vận chuyển: phí vận chuyển đồng giá ${formatCurrency(SHIPPING_FEE_HCM)}/đơn trong TP. Hồ Chí Minh và ${formatCurrency(SHIPPING_FEE_OTHER)}/đơn cho các tỉnh, thành phố khác, được cộng vào tổng tiền ở bước thanh toán. Ngoài ra không phát sinh khoản phí nào khác.`,
+      },
+      {
         q: 'Tôi có thể xin hóa đơn VAT không?',
         a: 'Có. Bạn chọn "Yêu cầu xuất hoá đơn điện tử" khi đặt hàng hoặc tại trang chi tiết đơn hàng. Shop sẽ xử lý yêu cầu và gửi hoá đơn tới email của bạn sau khi đơn được thanh toán.',
       },
@@ -333,6 +354,21 @@ const CATEGORIES: Category[] = [
       {
         q: 'Quy trình hoàn tiền mất bao lâu?',
         a: 'Sau khi nhận được hàng đổi trả và kiểm tra, chúng tôi sẽ hoàn tiền trong vòng 3–5 ngày làm việc bằng chuyển khoản vào tài khoản ngân hàng bạn cung cấp khi gửi yêu cầu.',
+      },
+      {
+        q: 'Tôi muốn khiếu nại thì gửi ở đâu, bao lâu được giải quyết?',
+        a: (
+          <>
+            Bạn gửi khiếu nại qua email <strong>{STORE.email}</strong>, Zalo/hotline <strong>{STORE.phone}</strong>,
+            hoặc gửi yêu cầu trả hàng ngay tại trang chi tiết đơn hàng. Shop xác nhận tiếp nhận trong 24 giờ, đề xuất
+            phương án trong 3 ngày làm việc và giải quyết xong không quá 10 ngày làm việc kể từ khi nhận đủ thông
+            tin. Chi tiết tại{' '}
+            <Link href="/complaint-policy" style={{ color: '#007AFF', fontWeight: 600 }}>
+              Chính sách giải quyết khiếu nại
+            </Link>
+            .
+          </>
+        ),
       },
     ],
   },

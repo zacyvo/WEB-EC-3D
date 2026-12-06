@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { Box, Container, Typography, Stack, Divider, alpha } from '@mui/material';
 import { STORE, STORE_OWNER_LINES } from '@/lib/store-config';
+import { formatCurrency } from '@/lib/utils';
+import { SHIPPING_FEE_HCM, SHIPPING_FEE_OTHER } from '@/lib/shipping-fee';
 
-const LAST_UPDATED = '02/11/2026';
+const LAST_UPDATED = '06/12/2026';
 const SITE = STORE.website.replace(/^https?:\/\//, '').replace(/\/+$/, '');
 
 type ContentItem = { subtitle?: string; body: string };
@@ -17,6 +19,8 @@ type Section = {
   /** Renders the website owner's identification block. */
   owner?: boolean;
   contact?: boolean;
+  /** Renders a link to the complaint policy page. */
+  complaintLink?: boolean;
 };
 
 const SECTIONS: Section[] = [
@@ -47,7 +51,12 @@ const SECTIONS: Section[] = [
     title: '3. Tài khoản người dùng',
     content: [
       {
-        body: 'Bạn cần đăng nhập để đặt hàng. Bạn có thể đăng ký bằng email và mật khẩu (kèm số điện thoại nếu muốn), hoặc đăng nhập bằng tài khoản Google/Facebook. Khi sử dụng tài khoản, bạn cam kết:',
+        subtitle: 'Đặt hàng không cần đăng nhập',
+        body: 'Bạn có thể đặt hàng mà không cần tài khoản. Sau khi đặt, Website hiển thị link xem đơn và mã bảo mật để bạn theo dõi đơn hàng (hoặc tra cứu tại trang "Tra cứu đơn hàng" bằng số điện thoại). Khách đặt không đăng nhập không sử dụng được mã giảm giá; việc hủy đơn, yêu cầu hóa đơn điện tử sau khi đặt và trả hàng được hỗ trợ qua các kênh liên hệ tại Mục 17.',
+      },
+      {
+        subtitle: 'Tài khoản',
+        body: 'Bạn có thể đăng ký bằng email và mật khẩu (kèm số điện thoại nếu muốn), hoặc đăng nhập bằng tài khoản Google/Facebook để quản lý đơn hàng, địa chỉ và sử dụng mã giảm giá. Khi sử dụng tài khoản, bạn cam kết:',
       },
     ],
     list: [
@@ -73,7 +82,14 @@ const SECTIONS: Section[] = [
       },
       {
         subtitle: 'Giá bán',
-        body: 'Giá được niêm yết bằng Việt Nam đồng (VNĐ). Tổng số tiền phải thanh toán (gồm giảm giá và phí vận chuyển) được hiển thị đầy đủ ở bước thanh toán trước khi bạn bấm "Đặt hàng" và được giữ nguyên cho đơn hàng đó, kể cả khi giá niêm yết thay đổi sau đó.',
+        body: `Giá được niêm yết bằng Việt Nam đồng (VNĐ) tại trang sản phẩm và đã bao gồm thuế. Giá chưa bao gồm phí vận chuyển: phí vận chuyển đồng giá ${formatCurrency(SHIPPING_FEE_HCM)}/đơn trong TP. Hồ Chí Minh và ${formatCurrency(SHIPPING_FEE_OTHER)}/đơn cho các tỉnh, thành phố khác (trừ khi áp dụng mã miễn phí vận chuyển), được cộng vào tổng tiền ở bước thanh toán. Ngoài giá sản phẩm và phí vận chuyển, bạn không phải trả thêm khoản phí nào khác.`,
+      },
+      {
+        body: 'Tổng số tiền phải thanh toán (gồm giảm giá và phí vận chuyển) được hiển thị đầy đủ ở bước thanh toán trước khi bạn bấm "Đặt hàng" và được giữ nguyên cho đơn hàng đó, kể cả khi giá niêm yết thay đổi sau đó.',
+      },
+      {
+        subtitle: 'Sản phẩm thiết kế theo yêu cầu',
+        body: 'Sản phẩm thiết kế riêng không có giá niêm yết sẵn mà được báo giá cho từng yêu cầu. Bạn gửi mô tả (kích thước, màu sắc, chất liệu, số lượng, hình ảnh tham khảo) tại trang "Thiết kế theo yêu cầu" hoặc qua Zalo, email. Chúng tôi tư vấn và gửi báo giá miễn phí, ghi rõ giá sản phẩm (đã bao gồm thuế), phí vận chuyển, thời gian sản xuất và điều kiện thanh toán (bao gồm đặt cọc, nếu có). Giá phụ thuộc kích thước, độ phức tạp của mẫu, chất liệu, phụ kiện đi kèm và số lượng. Chúng tôi chỉ bắt đầu sản xuất sau khi bạn đồng ý với báo giá; với đơn số lượng lớn, hai bên có thể ký hợp đồng.',
       },
       {
         subtitle: 'Mã giảm giá',
@@ -228,14 +244,21 @@ const SECTIONS: Section[] = [
     title: '14. Tiếp nhận và giải quyết khiếu nại',
     content: [
       {
-        body: 'Bạn có thể gửi phản ánh, khiếu nại qua email, điện thoại hoặc Zalo ghi tại Mục 17, kèm mã đơn hàng và hình ảnh (nếu có). Quy trình xử lý:',
+        body: `Bạn có thể gửi phản ánh, khiếu nại trực tuyến qua email ${STORE.email}, Zalo ${STORE.phone}, yêu cầu "Trả hàng/Hoàn tiền" tại trang chi tiết đơn hàng, hoặc qua hotline và các kênh tại Mục 17, kèm mã đơn hàng và hình ảnh (nếu có). Quy trình xử lý:`,
       },
     ],
     list: [
-      'Tiếp nhận và phản hồi xác nhận đã nhận khiếu nại trong vòng 24 giờ làm việc',
-      'Kiểm tra thông tin, đề xuất phương án giải quyết trong vòng 3 ngày làm việc kể từ khi nhận đủ thông tin',
-      'Trường hợp hai bên không thống nhất được, tranh chấp được giải quyết bằng thương lượng, hòa giải, hoặc yêu cầu cơ quan nhà nước có thẩm quyền, Tòa án giải quyết theo quy định của pháp luật',
+      'Tiếp nhận và xác nhận đã nhận khiếu nại trong vòng 24 giờ',
+      'Xác minh và đề xuất phương án giải quyết trong vòng 3 ngày làm việc kể từ khi nhận đủ thông tin',
+      'Giải quyết xong không quá 10 ngày làm việc kể từ khi nhận đủ thông tin (không tính thời gian gửi trả hàng qua đơn vị vận chuyển và thời gian chờ bổ sung thông tin)',
+      'Trường hợp hai bên không thống nhất được, tranh chấp được giải quyết bằng thương lượng, hòa giải, trọng tài (nếu có thỏa thuận) hoặc yêu cầu cơ quan nhà nước có thẩm quyền, Tòa án giải quyết theo quy định của pháp luật',
     ],
+    afterList: [
+      {
+        body: 'Chi tiết kênh tiếp nhận, thông tin cần cung cấp và cách giải quyết tranh chấp được quy định tại Chính sách giải quyết khiếu nại.',
+      },
+    ],
+    complaintLink: true,
   },
   {
     id: '15',
@@ -360,6 +383,13 @@ export default function TermsOfServiceContent() {
                     </Typography>
                   </Box>
                 ))}
+                {section.complaintLink && (
+                  <Link href="/complaint-policy" style={{ color: 'inherit' }}>
+                    <Typography variant="body1" color="primary" sx={{ fontWeight: 600 }}>
+                      Xem Chính sách giải quyết khiếu nại →
+                    </Typography>
+                  </Link>
+                )}
                 {section.contact && (
                   <Box
                     sx={{
@@ -379,13 +409,22 @@ export default function TermsOfServiceContent() {
                         </Link>
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        📞 Điện thoại / Zalo:{' '}
+                        📞 Hotline:{' '}
                         <Link href={`tel:${STORE.phone}`} style={{ color: 'inherit', fontWeight: 600 }}>
                           {STORE.phone}
                         </Link>
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        📍 Địa chỉ: {STORE.address}
+                        💬 Zalo:{' '}
+                        <Link href={STORE.zalo} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', fontWeight: 600 }}>
+                          {STORE.phone}
+                        </Link>
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        🕘 Giờ hỗ trợ: {STORE.supportHours}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        📍 Địa chỉ trụ sở: {STORE.address}
                       </Typography>
                     </Stack>
                   </Box>
@@ -416,6 +455,11 @@ export default function TermsOfServiceContent() {
           <Link href="/return-policy" style={{ color: 'inherit' }}>
             <Typography variant="body2" color="text.secondary">
               Chính sách bảo hành đổi trả
+            </Typography>
+          </Link>
+          <Link href="/complaint-policy" style={{ color: 'inherit' }}>
+            <Typography variant="body2" color="text.secondary">
+              Chính sách giải quyết khiếu nại
             </Typography>
           </Link>
           <Link href="/contact" style={{ color: 'inherit' }}>

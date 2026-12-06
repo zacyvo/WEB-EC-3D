@@ -30,6 +30,7 @@ import CachedOutlinedIcon from '@mui/icons-material/CachedOutlined';
 import CreditCardOutlinedIcon from '@mui/icons-material/CreditCardOutlined';
 import PrivacyTipOutlinedIcon from '@mui/icons-material/PrivacyTipOutlined';
 import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
+import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
@@ -63,6 +64,7 @@ const POLICY_ITEMS = [
   { label: 'Hình thức thanh toán', href: '/payment-methods', Icon: CreditCardOutlinedIcon },
   { label: 'Chính sách bảo mật', href: '/privacy-policy', Icon: PrivacyTipOutlinedIcon },
   { label: 'Điều khoản dịch vụ', href: '/terms-of-service', Icon: GavelOutlinedIcon },
+  { label: 'Chính sách giải quyết khiếu nại', href: '/complaint-policy', Icon: SupportAgentOutlinedIcon },
 ];
 
 export default function ProfilePage() {

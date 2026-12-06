@@ -106,10 +106,13 @@ export default function CartPage() {
                 </Box>
               </Stack>
               <Divider sx={{ mb: 2 }} />
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                 <Typography sx={{ fontWeight: 700 }}>Tạm tính (chưa gồm phí vận chuyển)</Typography>
                 <Typography color="primary.main" variant="h6" sx={{ fontWeight: 700 }}>{formatCurrency(total())}</Typography>
               </Box>
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 3 }}>
+                Giá sản phẩm đã bao gồm thuế.
+              </Typography>
               <Button fullWidth variant="contained" size="large" endIcon={<ArrowForwardIcon />} onClick={handleCheckout} sx={{ py: 1.5, fontWeight: 600 }}>Tiến hành đặt hàng</Button>
             </CardContent>
           </Card>

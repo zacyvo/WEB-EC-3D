@@ -39,7 +39,7 @@ const IDEAS = [
 
 const STEPS = [
   { Icon: ChatBubbleOutlineOutlinedIcon, title: 'Chia sẻ ý tưởng', desc: 'Mô tả sản phẩm bạn muốn, kèm ảnh tham khảo nếu có.' },
-  { Icon: DesignServicesOutlinedIcon, title: 'Luxe Glow thiết kế & báo giá', desc: 'Đội ngũ tư vấn dựng mô hình 3D và báo giá minh bạch.' },
+  { Icon: DesignServicesOutlinedIcon, title: 'Luxe Glow thiết kế & báo giá', desc: 'Tư vấn, dựng mô hình 3D và báo giá miễn phí — giá đã gồm thuế, ghi rõ phí vận chuyển.' },
   { Icon: LocalShippingOutlinedIcon, title: 'In 3D & giao đến bạn', desc: 'Sản xuất bằng công nghệ FDM, kiểm tra kỹ trước khi giao.' },
 ];
 
