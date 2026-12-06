@@ -65,6 +65,15 @@ function balanceText(a: OrderAdjustment): string | null {
 
 const EMPTY_ACCOUNT = { bankName: '', accountNumber: '', accountHolder: '' };
 
+/** Where you told the shop you agree, when the shop confirmed for you. */
+const CHANNEL_LABELS: Record<string, string> = {
+  PHONE: 'điện thoại',
+  ZALO: 'Zalo',
+  FACEBOOK: 'Facebook/Messenger',
+  IN_PERSON: 'trực tiếp tại shop',
+  OTHER: 'liên hệ với shop',
+};
+
 /** Order page: the shop's proposed change of the order — the customer agrees (giving a refund
  * account, or choosing how to pay the rest) or declines; afterwards, how the difference is settled. */
 export default function OrderAdjustmentCard({ order }: { order: Order }) {
@@ -129,7 +138,13 @@ export default function OrderAdjustmentCard({ order }: { order: Order }) {
           <Chip
             size="small"
             variant="outlined"
-            label={a.status === 'PROPOSED' ? 'Chờ bạn xác nhận' : a.status === 'ACCEPTED' ? 'Bạn đã đồng ý' : 'Bạn đã từ chối'}
+            label={
+              a.status === 'PROPOSED'
+                ? 'Chờ bạn xác nhận'
+                : a.status === 'ACCEPTED'
+                  ? a.onBehalf ? 'Đã xác nhận qua shop' : 'Bạn đã đồng ý'
+                  : 'Bạn đã từ chối'
+            }
             color={a.status === 'PROPOSED' ? 'warning' : a.status === 'ACCEPTED' ? 'success' : 'default'}
             sx={{ fontWeight: 600 }}
           />
@@ -168,8 +183,16 @@ export default function OrderAdjustmentCard({ order }: { order: Order }) {
         {a.status === 'ACCEPTED' && (
           <Stack spacing={1.5}>
             <Typography variant="body2" color="text.secondary">
-              Bạn đã đồng ý điều chỉnh lúc {a.respondedAt ? formatDate(a.respondedAt) : ''}: tổng tiền {formatCurrency(a.before.total)} → <b>{formatCurrency(a.after.total)}</b>.
+              {a.onBehalf
+                ? `Theo xác nhận của bạn qua ${CHANNEL_LABELS[a.onBehalf.channel] ?? 'liên hệ với shop'}, Luxe Glow đã cập nhật đơn hàng lúc ${a.respondedAt ? formatDate(a.respondedAt) : ''}`
+                : `Bạn đã đồng ý điều chỉnh lúc ${a.respondedAt ? formatDate(a.respondedAt) : ''}`}
+              : tổng tiền {formatCurrency(a.before.total)} → <b>{formatCurrency(a.after.total)}</b>.
             </Typography>
+            {a.onBehalf && (
+              <Typography variant="caption" color="text.secondary">
+                Nếu thông tin điều chỉnh chưa đúng với những gì bạn đã trao đổi, vui lòng liên hệ Luxe Glow ngay.
+              </Typography>
+            )}
             {st?.type === 'REFUND' && (
               <Alert severity={st.status === 'COMPLETED' ? 'success' : 'info'} sx={{ borderRadius: 2 }}>
                 {st.status === 'COMPLETED'

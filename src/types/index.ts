@@ -445,6 +445,8 @@ export interface OrderAdjustment {
   /** after.total − paid: < 0 the shop refunds, > 0 the customer pays the rest; 0 when unpaid. */
   balance: number;
   respondedAt?: string;
+  /** Set when the shop accepted for you after you agreed by phone / Zalo… ("Xác nhận thay khách"). */
+  onBehalf?: { channel: 'PHONE' | 'ZALO' | 'FACEBOOK' | 'IN_PERSON' | 'OTHER' };
   rejectReason?: string;
   settlement?: {
     type: 'REFUND' | 'EXTRA_PAYMENT';
