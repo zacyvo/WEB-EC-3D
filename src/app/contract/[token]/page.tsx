@@ -314,6 +314,10 @@ export default function ContractAccessPage({ params }: { params: { token: string
   const statusMeta = STATUS_META[contract.status];
   const isNew = contract.status === 'NEW';
   const isImported = contract.source === 'IMPORTED';
+  const partyBSigned = contract.partyBSignature?.status === 'VERIFIED';
+  // Khách hay cửa hàng ký trước đều được — khớp assertPartyACanSign ở backend
+  const canSign = ['FINAL', 'SUCCESS'].includes(contract.status)
+    && (partyBSigned || (!!contract.unsignedPdfUrl && !(isImported && contract.offlineSigned)));
   const pdfFileName = `hop-dong-${contract.contractNo.replace(/\//g, '-')}.pdf`;
   const loadPdf = async () =>
     (await contractApi.get(`/contracts/public/${token}/document/view`, {
@@ -461,11 +465,18 @@ export default function ContractAccessPage({ params }: { params: { token: string
           </Alert>
         )}
 
-        {/* Ký hợp đồng — chỉ khi Bên B đã ký số hợp lệ */}
-        {['FINAL', 'SUCCESS'].includes(contract.status) && contract.partyBSignature?.status === 'VERIFIED' && (
+        {/* Chưa có file PDF để ký — báo rõ thay vì ẩn hẳn phần ký */}
+        {contract.status === 'FINAL' && !canSign && !contract.offlineSigned && (
+          <Alert severity="info" sx={{ borderRadius: 3 }}>
+            Cửa hàng đang chuẩn bị file hợp đồng để ký. Khi có file, phần ký tên của bạn sẽ hiện tại đây.
+          </Alert>
+        )}
+
+        {canSign && (
           <DocumentSigningSection
             basePath={`/contracts/public/${token}`}
             partyASignature={contract.partyASignature}
+            partyBSigned={partyBSigned}
             downloadFileName={`hop-dong-${contract.contractNo.replace(/\//g, '-')}-can-ky.pdf`}
             defaultSignerName={contract.partyA?.representative || contract.partyA?.name}
             authHeaders={authHeaders}

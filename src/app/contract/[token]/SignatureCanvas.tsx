@@ -1,111 +1,115 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 import GestureOutlinedIcon from '@mui/icons-material/GestureOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
+import { drawStrokes, isDrawingLargeEnough, normalizeName, strokesToPng, type Stroke } from './signatureImage';
+
+const CANVAS_HEIGHT = 200;
 
 /**
- * Canvas ký tay đơn giản — dùng pointer events thuần, không thêm thư viện ngoài vì phạm vi
- * nhỏ (vẽ 1 nét, xuất PNG). Đây là "chữ ký điện tử đơn giản", KHÔNG phải chữ ký số PKI.
+ * Khung vẽ chữ ký bằng chuột / ngón tay — pointer events thuần, không thêm thư viện. Giữ danh sách
+ * nét vẽ (không chỉ pixel) để vẽ lại khi xoay màn hình và xuất ảnh đúng tỉ lệ, cắt sát chữ ký.
  */
 export default function SignatureCanvas({
-  defaultName,
+  name,
+  onNameChange,
   submitting,
   onSubmit,
 }: {
-  defaultName?: string;
+  name: string;
+  onNameChange: (name: string) => void;
   submitting: boolean;
-  onSubmit: (canvasImageBase64: string, confirmedName: string) => void;
+  onSubmit: (imageBase64: string, confirmedName: string) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const drawingRef = useRef(false);
-  const [hasDrawn, setHasDrawn] = useState(false);
-  const [confirmedName, setConfirmedName] = useState(defaultName ?? '');
+  const strokesRef = useRef<Stroke[]>([]);
+  const activePointerRef = useRef<number | null>(null);
+  const [hasSignature, setHasSignature] = useState(false);
 
-  const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current!;
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
-  };
-
-  const start = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const ctx = canvasRef.current?.getContext('2d');
-    if (!ctx) return;
-    drawingRef.current = true;
-    const { x, y } = getPos(e);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-  };
-
-  const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!drawingRef.current) return;
-    const ctx = canvasRef.current?.getContext('2d');
-    if (!ctx) return;
-    const { x, y } = getPos(e);
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineTo(x, y);
-    ctx.stroke();
-    if (!hasDrawn) setHasDrawn(true);
-  };
-
-  const end = () => {
-    drawingRef.current = false;
-  };
-
-  const clear = () => {
+  const redraw = useCallback(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    setHasDrawn(false);
+    drawStrokes(ctx, strokesRef.current);
+  }, []);
+
+  // Độ phân giải canvas bám theo kích thước hiển thị — nếu không, trên điện thoại chữ ký bị kéo méo
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const observer = new ResizeObserver(() => {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      redraw();
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [redraw]);
+
+  const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
 
-  const submit = () => {
-    const canvas = canvasRef.current;
-    if (!canvas || !hasDrawn || !confirmedName.trim()) return;
-    onSubmit(canvas.toDataURL('image/png'), confirmedName.trim());
+  const start = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (submitting || activePointerRef.current !== null || e.button !== 0) return;
+    activePointerRef.current = e.pointerId;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    strokesRef.current.push([getPos(e)]);
+    redraw();
   };
+
+  const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (activePointerRef.current !== e.pointerId) return;
+    strokesRef.current[strokesRef.current.length - 1].push(getPos(e));
+    redraw();
+  };
+
+  const end = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (activePointerRef.current !== e.pointerId) return;
+    activePointerRef.current = null;
+    setHasSignature(isDrawingLargeEnough(strokesRef.current));
+  };
+
+  const clear = () => {
+    strokesRef.current = [];
+    setHasSignature(false);
+    redraw();
+  };
+
+  const confirmedName = normalizeName(name);
 
   return (
     <Stack spacing={2}>
-      <Alert severity="warning" sx={{ borderRadius: 3 }}>
-        Đây là <b>chữ ký điện tử đơn giản</b> để xác nhận nội dung hợp đồng, <b>KHÔNG phải chữ ký
-        số</b> (chữ ký điện tử an toàn) theo Nghị định 130/2018. Nếu bạn có chữ ký số (USB token),
-        vui lòng dùng phương án &quot;Ký bằng chữ ký số&quot; ở trên để có giá trị pháp lý cao nhất.
-      </Alert>
-
       <TextField
-        label="Họ và tên xác nhận *"
-        value={confirmedName}
-        onChange={(e) => setConfirmedName(e.target.value)}
+        label="Họ và tên người ký *"
+        value={name}
+        onChange={(e) => onNameChange(e.target.value)}
         placeholder="VD: Nguyễn Văn A"
+        disabled={submitting}
+        slotProps={{ htmlInput: { maxLength: 120 } }}
         fullWidth
       />
 
       <Box>
         <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-          Ký tên vào khung bên dưới
+          Ký tên vào khung bên dưới (dùng chuột hoặc ngón tay)
         </Typography>
-        <Box
-          sx={{
-            border: '1px dashed', borderColor: 'grey.400', borderRadius: 3,
-            bgcolor: '#fff', touchAction: 'none',
-          }}
-        >
+        <Box sx={{ border: '1px dashed', borderColor: 'grey.400', borderRadius: 3, bgcolor: '#fff', overflow: 'hidden' }}>
           <canvas
             ref={canvasRef}
-            width={600}
-            height={200}
-            style={{ width: '100%', height: 200, display: 'block', cursor: 'crosshair' }}
+            aria-label="Khung vẽ chữ ký"
+            style={{ width: '100%', height: CANVAS_HEIGHT, display: 'block', cursor: 'crosshair', touchAction: 'none' }}
             onPointerDown={start}
             onPointerMove={move}
             onPointerUp={end}
-            onPointerLeave={end}
+            onPointerCancel={end}
           />
         </Box>
       </Box>
@@ -118,13 +122,13 @@ export default function SignatureCanvas({
           disabled={submitting}
           sx={{ textTransform: 'none', borderRadius: 3 }}
         >
-          Xoá chữ ký
+          Xoá, ký lại
         </Button>
         <Button
           variant="contained"
           startIcon={<GestureOutlinedIcon />}
-          onClick={submit}
-          disabled={submitting || !hasDrawn || !confirmedName.trim()}
+          onClick={() => onSubmit(strokesToPng(strokesRef.current), confirmedName)}
+          disabled={submitting || !hasSignature || !confirmedName}
           sx={{ textTransform: 'none', borderRadius: 3, fontWeight: 600 }}
         >
           {submitting ? 'Đang xác nhận...' : 'Xác nhận chữ ký'}

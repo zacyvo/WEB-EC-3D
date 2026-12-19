@@ -29,7 +29,9 @@ function AddendumCard({
   const basePath = `/contracts/public/${token}/addenda/${addendum._id}`;
   const fileBase = `phu-luc-${String(addendum.addendumNo).padStart(2, '0')}-hop-dong-${contract.contractNo.replace(/\//g, '-')}`;
   const partyBSigned = addendum.partyBSignature?.status === 'VERIFIED';
-  const canSign = !cancelled && partyBSigned && contract.status !== 'CLOSED';
+  const partyASigned = addendum.partyASignature?.status === 'VERIFIED';
+  // Khách hay cửa hàng ký trước đều được — khớp assertPartyACanSign ở backend
+  const canSign = !cancelled && (partyBSigned || addendum.hasPdf) && contract.status !== 'CLOSED';
   // Đổi khi có chữ ký mới → viewer tải lại bản PDF mới nhất
   const pdfVersion = [addendum._id, addendum.partyBSignature?.status, addendum.partyASignature?.status].join('|');
 
@@ -53,10 +55,10 @@ function AddendumCard({
             <Chip
               size="small"
               variant="outlined"
-              color={addendum.partyASignature?.status === 'VERIFIED' ? 'success' : partyBSigned ? 'warning' : 'default'}
+              color={partyASigned && partyBSigned ? 'success' : canSign && !partyASigned ? 'warning' : 'default'}
               label={
-                addendum.partyASignature?.status === 'VERIFIED' ? 'Hai bên đã ký'
-                  : partyBSigned ? 'Chờ bạn ký' : 'Chờ cửa hàng ký'
+                partyASigned && partyBSigned ? 'Hai bên đã ký'
+                  : canSign && !partyASigned ? 'Chờ bạn ký' : 'Chờ cửa hàng ký'
               }
             />
           )}
@@ -148,13 +150,14 @@ function AddendumCard({
             embedded
             basePath={basePath}
             partyASignature={addendum.partyASignature}
+            partyBSigned={partyBSigned}
             downloadFileName={`${fileBase}-can-ky.pdf`}
             defaultSignerName={contract.partyA?.representative || contract.partyA?.name}
             authHeaders={authHeaders}
             onSigned={onSigned}
             title={`Ký ${label(addendum.addendumNo)}`}
             signedTitle={`Chữ ký của bạn trên ${label(addendum.addendumNo)}`}
-            description="Cửa hàng đã ký phụ lục này bằng chữ ký số. Bạn ký xác nhận bằng chữ ký số của mình (nếu có USB token), hoặc ký xác nhận đơn giản."
+            documentName="phụ lục"
           />
         )}
       </Stack>

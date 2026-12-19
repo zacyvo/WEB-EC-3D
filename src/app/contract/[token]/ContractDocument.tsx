@@ -2,6 +2,7 @@
 
 import { Fragment } from 'react';
 import { formatCurrency } from '@/lib/utils';
+import SignatureSpace from './SignatureSpace';
 
 /**
  * Mã sản phẩm có giá đã gồm vận chuyển — hợp đồng chứa một trong các mã này sẽ KHÔNG in các câu
@@ -46,6 +47,7 @@ export interface PaymentInstallment {
 
 export type PartySignatureStatus = 'PENDING' | 'UPLOADED' | 'VERIFIED' | 'REJECTED';
 export type SignatureMode = 'PKI' | 'SIMPLE';
+export type SimpleSignatureMethod = 'DRAWN' | 'TYPED';
 
 export interface PartyBSignature {
   status: PartySignatureStatus;
@@ -64,6 +66,7 @@ export interface PartyASignature {
   rejectReason?: string;
   simpleSignature?: {
     canvasImageUrl: string;
+    method?: SimpleSignatureMethod;
     confirmedName: string;
     confirmedAt: string;
   };
@@ -606,12 +609,14 @@ export default function ContractDocument({
         <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: '28px', textAlign: 'center' }}>
           <div>
             <p style={{ fontWeight: 700, margin: 0 }}>ĐẠI DIỆN BÊN A</p>
-            <p style={{ fontStyle: 'italic', margin: '2px 0 70px' }}>(Ký, ghi rõ họ tên)</p>
+            <p style={{ fontStyle: 'italic', margin: '2px 0 0' }}>(Ký, ghi rõ họ tên)</p>
+            <SignatureSpace signature={data.partyASignature} height={70} />
             <p style={{ margin: 0 }}>{data.partyA?.representative || data.partyA?.name || ''}</p>
           </div>
           <div>
             <p style={{ fontWeight: 700, margin: 0 }}>ĐẠI DIỆN BÊN B</p>
-            <p style={{ fontStyle: 'italic', margin: '2px 0 70px' }}>(Ký, ghi rõ họ tên)</p>
+            <p style={{ fontStyle: 'italic', margin: '2px 0 0' }}>(Ký, ghi rõ họ tên)</p>
+            <SignatureSpace signature={data.partyBSignature} height={70} />
             <p style={{ margin: 0 }}>{data.partyB?.representative || data.partyB?.name || ''}</p>
           </div>
         </div>

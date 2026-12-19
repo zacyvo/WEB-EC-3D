@@ -1,6 +1,8 @@
 'use client';
 
 import { isShippingIncluded, numberToVietnameseWords } from './ContractDocument';
+import type { PartyASignature, PartyBSignature } from './ContractDocument';
+import SignatureSpace from './SignatureSpace';
 
 /**
  * Template JOYLOVE_ADVANCE — dựng theo mẫu JOYLOVE_Luxe_Glow_Hop_dong.pdf (15 Điều + Phụ lục 01, 02).
@@ -33,6 +35,8 @@ export interface JoyloveDocData {
   bankAccountHolder: string;
   deliveryDate?: string;
   deliveryAddress: string;
+  partyASignature?: PartyASignature;
+  partyBSignature?: PartyBSignature;
 }
 
 const NAVY = '#1f2a44';
@@ -116,7 +120,11 @@ function Label({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Signatures({ title, names }: { title: string; names?: [string, string] }) {
+/** `signers` (theo thứ tự Bên A, Bên B) chỉ truyền cho ô ký hợp đồng — biên bản giao nhận luôn để trống */
+function Signatures({ title, signers }: {
+  title: string;
+  signers?: [{ name: string; signature?: PartyASignature }, { name: string; signature?: PartyBSignature }];
+}) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: '22px', textAlign: 'center' }}>
       {(['A', 'B'] as const).map((side, i) => (
@@ -124,10 +132,15 @@ function Signatures({ title, names }: { title: string; names?: [string, string] 
           <p style={{ fontWeight: 700, color: NAVY, margin: 0 }}>
             {title} BÊN {side} – {side === 'A' ? 'JOYLOVE' : 'LUXE GLOW'}
           </p>
-          <p style={{ fontStyle: 'italic', margin: names ? '2px 0 64px' : '2px 0 0' }}>
+          <p style={{ fontStyle: 'italic', margin: '2px 0 0' }}>
             (Ký trực tiếp hoặc ký điện tử hợp lệ)
           </p>
-          {names && <p style={{ margin: 0 }}>{names[i]}</p>}
+          {signers && (
+            <>
+              <SignatureSpace signature={signers[i].signature} height={64} />
+              <p style={{ margin: 0 }}>{signers[i].name}</p>
+            </>
+          )}
         </div>
       ))}
     </div>
@@ -638,7 +651,13 @@ export default function JoyloveAdvanceDocument({
           bản có giá trị như nhau, mỗi bên giữ 01 bản.
         </Clause>
 
-        <Signatures title="ĐẠI DIỆN" names={[partyASigner, partyBSigner]} />
+        <Signatures
+          title="ĐẠI DIỆN"
+          signers={[
+            { name: partyASigner, signature: data.partyASignature },
+            { name: partyBSigner, signature: data.partyBSignature },
+          ]}
+        />
 
         {/* ── Phụ lục 01 ── */}
         <div style={S.pageBreak}>

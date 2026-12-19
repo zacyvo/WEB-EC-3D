@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Box, Container, Typography, Stack, Divider, Alert, Paper, alpha } from '@mui/material';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import GestureOutlinedIcon from '@mui/icons-material/GestureOutlined';
+import DrawOutlinedIcon from '@mui/icons-material/DrawOutlined';
 import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutlined';
@@ -47,12 +48,12 @@ const FAQ: { q: string; a: string }[] = [
     a: 'Bạn cần phần mềm ký số đi kèm với chữ ký số/USB token của mình (do nhà cung cấp chứng thư số như VNPT-CA, VGCA, Viettel-CA, FPT-CA... cấp kèm khi mua chữ ký số). Cắm USB token vào máy tính, mở phần mềm đó, chọn file PDF cần ký và ký như bình thường — không cần cài thêm gì từ phía Luxe Glow.',
   },
   {
-    q: 'Ký điện tử đơn giản có giá trị pháp lý không?',
-    a: 'Đây là hình thức xác nhận nội dung hợp đồng qua chữ ký tay + xác thực số điện thoại, phù hợp cho giao dịch dân sự thông thường, nhưng KHÔNG phải "chữ ký số" (chữ ký điện tử an toàn) theo Nghị định 130/2018. Nếu cần giá trị pháp lý cao nhất, vui lòng dùng chữ ký số thật nếu bạn có.',
+    q: 'Vẽ chữ ký hoặc nhập tên có giá trị pháp lý không?',
+    a: 'Đây là chữ ký điện tử đơn giản: xác nhận nội dung hợp đồng qua chữ ký bạn vẽ / nhập tên + xác thực số điện thoại, phù hợp cho giao dịch dân sự thông thường, nhưng KHÔNG phải "chữ ký số" (chữ ký điện tử an toàn) theo Nghị định 130/2018. Nếu cần giá trị pháp lý cao nhất, vui lòng dùng chữ ký số thật nếu bạn có.',
   },
   {
     q: 'Làm sao biết hợp đồng đã được ký thành công?',
-    a: 'Sau khi tải lên file đã ký, hệ thống xác thực ngay lập tức. Nếu hợp lệ, phần "Chữ ký của bạn (Bên A)" trên trang hợp đồng sẽ hiển thị trạng thái đã xác thực kèm thông tin chứng thư số (hoặc tên/thời điểm nếu ký đơn giản).',
+    a: 'Sau khi tải lên file đã ký, hệ thống xác thực ngay lập tức. Nếu hợp lệ, phần "Chữ ký của bạn (Bên A)" trên trang hợp đồng sẽ hiển thị trạng thái đã xác thực kèm thông tin chứng thư số (hoặc tên/thời điểm nếu bạn vẽ chữ ký / nhập tên).',
   },
   {
     q: 'Tôi ký nhầm hoặc muốn ký lại thì làm sao?',
@@ -73,17 +74,17 @@ export default function SigningGuideContent() {
             Hướng dẫn ký hợp đồng
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-            {STORE.name} luôn ký hợp đồng bằng <b>chữ ký số</b> trước khi gửi cho bạn. Trang này
-            hướng dẫn bạn cách ký xác nhận lại — bằng chữ ký số của riêng bạn (nếu có), hoặc bằng
-            chữ ký điện tử đơn giản.
+            Trang này hướng dẫn bạn ba cách ký: chữ ký số (USB token), vẽ chữ ký, hoặc nhập tên để
+            hệ thống tự chuyển thành chữ ký tay. {STORE.name} ký hợp đồng bằng <b>chữ ký số</b>; bạn
+            ký trước hay sau {STORE.name} đều được.
           </Typography>
           <Divider sx={{ mt: 3 }} />
         </Box>
 
         <Alert severity="info" sx={{ borderRadius: 3, mb: 5 }}>
-          Mục &quot;Ký hợp đồng&quot; chỉ xuất hiện trên trang hợp đồng của bạn sau khi Luxe Glow
-          đã ký số vào bản hợp đồng chính thức (trạng thái <b>Bản chính thức</b>). Nếu chưa thấy
-          mục này, có thể hợp đồng đang chờ cửa hàng xử lý.
+          Mục &quot;Ký hợp đồng&quot; xuất hiện trên trang hợp đồng của bạn khi hợp đồng đã được
+          chốt (trạng thái <b>Bản chính thức</b>). Nếu chưa thấy mục này, có thể hợp đồng đang chờ
+          cửa hàng xử lý.
         </Alert>
 
         {/* Cách 1: Chữ ký số */}
@@ -111,8 +112,9 @@ export default function SigningGuideContent() {
               title="Tải file PDF cần ký"
               desc={
                 <>
-                  Trên trang hợp đồng, chọn <b>&quot;Tôi có chữ ký số (USB token)&quot;</b> rồi bấm{' '}
-                  <b>&quot;Tải file cần ký&quot;</b> — đây là bản PDF đã có sẵn chữ ký số của Luxe Glow.
+                  Trên trang hợp đồng, chọn <b>&quot;USB token&quot;</b> rồi bấm{' '}
+                  <b>&quot;Tải file cần ký&quot;</b> — đây là bản PDF mới nhất, có sẵn chữ ký số của
+                  Luxe Glow nếu cửa hàng đã ký trước.
                 </>
               }
             />
@@ -122,8 +124,8 @@ export default function SigningGuideContent() {
               title="Ký bằng phần mềm ký số của bạn"
               desc={
                 <>
-                  Mở phần mềm ký số, chọn đúng file vừa tải về và ký như bình thường (ký chồng thêm
-                  lên chữ ký sẵn có, không xoá hay chỉnh sửa nội dung file).
+                  Mở phần mềm ký số, chọn đúng file vừa tải về và ký như bình thường (nếu file đã có
+                  chữ ký thì ký thêm vào, không xoá hay chỉnh sửa nội dung file).
                   <Box component="span" sx={{ display: 'block', mt: 0.5, fontStyle: 'italic' }}>
                     Lưu ý: không mở file bằng phần mềm khác để chỉnh sửa/lưu lại trước khi ký — hệ
                     thống sẽ từ chối nếu nội dung file bị thay đổi dù chỉ một chút.
@@ -145,12 +147,12 @@ export default function SigningGuideContent() {
           </Stack>
         </Paper>
 
-        {/* Cách 2: Ký đơn giản */}
+        {/* Cách 2: Vẽ chữ ký */}
         <Paper elevation={0} sx={{ p: { xs: 3, md: 4 }, borderRadius: 4, border: '1px solid', borderColor: 'divider', mb: 4 }}>
           <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 3 }}>
             <GestureOutlinedIcon sx={{ color: '#F59E0B' }} />
             <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              Cách 2 — Ký điện tử đơn giản (không cần chữ ký số)
+              Cách 2 — Vẽ chữ ký (không cần chữ ký số)
             </Typography>
           </Stack>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
@@ -161,27 +163,61 @@ export default function SigningGuideContent() {
             <StepRow
               n={1}
               color="#F59E0B"
-              title="Chọn “Tôi không có — ký đơn giản”"
-              desc="Trên trang hợp đồng, trong mục Ký hợp đồng, chọn phương án này."
+              title="Chọn “Vẽ chữ ký”"
+              desc="Trên trang hợp đồng, trong mục Ký hợp đồng, chọn cách này và kiểm tra lại họ tên người ký."
             />
             <StepRow
               n={2}
               color="#F59E0B"
               title="Ký tên vào khung ký"
-              desc="Dùng ngón tay (điện thoại/máy tính bảng) hoặc chuột (máy tính) để ký trực tiếp vào khung. Bấm “Xoá chữ ký” nếu muốn ký lại."
+              desc="Dùng ngón tay (điện thoại/máy tính bảng) hoặc chuột (máy tính) để ký trực tiếp vào khung. Bấm “Xoá, ký lại” nếu chưa ưng ý."
             />
             <StepRow
               n={3}
               color="#F59E0B"
-              title="Nhập họ tên xác nhận và xác nhận"
-              desc="Điền đầy đủ họ tên rồi bấm “Xác nhận chữ ký”. Hệ thống ghi nhận ngay, kèm thời điểm ký để đối chiếu khi cần."
+              title="Bấm “Xác nhận chữ ký”"
+              desc="Hệ thống ghi nhận ngay, kèm họ tên và thời điểm ký để đối chiếu khi cần."
             />
           </Stack>
-          <Alert severity="warning" sx={{ borderRadius: 3, mt: 3 }}>
-            Đây là chữ ký điện tử đơn giản để xác nhận nội dung hợp đồng, <b>không phải chữ ký số</b>{' '}
-            (chữ ký điện tử an toàn) theo Nghị định 130/2018.
-          </Alert>
         </Paper>
+
+        {/* Cách 3: Nhập tên */}
+        <Paper elevation={0} sx={{ p: { xs: 3, md: 4 }, borderRadius: 4, border: '1px solid', borderColor: 'divider', mb: 4 }}>
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 3 }}>
+            <DrawOutlinedIcon sx={{ color: '#10B981' }} />
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              Cách 3 — Nhập tên, tự chuyển thành chữ ký tay
+            </Typography>
+          </Stack>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+            Nhanh nhất nếu bạn không có chữ ký số và không tiện vẽ chữ ký bằng chuột.
+          </Typography>
+          <Stack spacing={3}>
+            <StepRow
+              n={1}
+              color="#10B981"
+              title="Chọn “Nhập tên”"
+              desc="Trên trang hợp đồng, trong mục Ký hợp đồng, chọn cách này và nhập đầy đủ họ tên có dấu."
+            />
+            <StepRow
+              n={2}
+              color="#10B981"
+              title="Chọn kiểu chữ ký"
+              desc="Tên của bạn được chuyển ngay thành chữ ký tay theo nhiều kiểu chữ, hãy chọn kiểu bạn thích."
+            />
+            <StepRow
+              n={3}
+              color="#10B981"
+              title="Bấm “Xác nhận chữ ký”"
+              desc="Hệ thống ghi nhận ngay, kèm họ tên và thời điểm ký để đối chiếu khi cần."
+            />
+          </Stack>
+        </Paper>
+
+        <Alert severity="warning" sx={{ borderRadius: 3, mb: 4 }}>
+          Cách 2 và cách 3 là chữ ký điện tử đơn giản để xác nhận nội dung hợp đồng, <b>không phải chữ ký số</b>{' '}
+          (chữ ký điện tử an toàn) theo Nghị định 130/2018.
+        </Alert>
 
         {/* Vì sao bị từ chối */}
         <Paper
@@ -207,8 +243,8 @@ export default function SigningGuideContent() {
             Hệ thống kiểm tra rất chặt để đảm bảo bạn ký đúng nội dung hợp đồng, không phải bản đã
             bị chỉnh sửa. File tải lên phải là <b>đúng file gốc</b> tải về từ trang hợp đồng, chỉ
             thêm chữ ký số vào — không mở bằng trình chỉnh sửa PDF khác, không đổi tên rồi lưu lại
-            qua ứng dụng khác, không nén/ghép file. Nếu gặp lỗi, hãy tải lại file gốc mới nhất và ký
-            lại từ đầu.
+            qua ứng dụng khác, không nén/ghép file. File cũng bị từ chối nếu cửa hàng ký sau khi bạn
+            tải file về. Nếu gặp lỗi, hãy tải lại file mới nhất và ký lại từ đầu.
           </Typography>
         </Paper>
 

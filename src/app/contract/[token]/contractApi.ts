@@ -22,7 +22,7 @@ export async function downloadBlob(
   filename: string,
   headers: Record<string, string> | undefined,
 ) {
-  const res = await contractApi.get(url, { headers, responseType: 'blob' });
+  const res = await contractApi.get(url, { headers, responseType: 'blob', timeout: 60000 });
   const blobUrl = window.URL.createObjectURL(res.data as Blob);
   const a = document.createElement('a');
   a.href = blobUrl;
