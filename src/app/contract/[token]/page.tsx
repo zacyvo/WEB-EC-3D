@@ -64,6 +64,8 @@ export default function ContractAccessPage({ params }: { params: { token: string
 
   const [jwt, setJwt] = useState<string | null>(null);
   const [contract, setContract] = useState<PublicContract | null>(null);
+  // Tăng khi bấm "Tải lại" → trình xem PDF tải lại file dù hợp đồng không đổi (VD: lần trước lỗi mạng)
+  const [reloadCount, setReloadCount] = useState(0);
 
   // Hoá đơn điện tử liên kết — có ít nhất 1 hoá đơn thì hiện tab "Hoá đơn điện tử"
   const [einvoices, setEinvoices] = useState<ContractEInvoice[]>([]);
@@ -171,6 +173,7 @@ export default function ContractAccessPage({ params }: { params: { token: string
     try {
       const res = await contractApi.get(`/contracts/public/${token}`, { headers: authHeaders });
       applyContract(res.data.data);
+      setReloadCount((n) => n + 1);
       await loadEinvoices(jwt);
       toast.success('Đã tải lại hợp đồng');
     } catch (err) {
@@ -316,6 +319,16 @@ export default function ContractAccessPage({ params }: { params: { token: string
   const isNew = contract.status === 'NEW';
   const isImported = contract.source === 'IMPORTED';
   const partyBSigned = contract.partyBSignature?.status === 'VERIFIED';
+  // Cửa hàng đã ký số → khách xem/tải đúng file PDF đã ký, không dựng lại văn bản từ template (bản
+  // dựng lại không có chữ ký số). HĐ đã hủy vẫn hiện bản dựng lại để có chữ chìm "ĐÃ HỦY".
+  const showPdf = isImported || (partyBSigned && contract.status !== 'CLOSED');
+  // Vẽ tay / nhập tên SAU khi cửa hàng ký số thì không chèn vào file (sẽ làm hỏng chữ ký số)
+  const simpleSignedAt = contract.partyASignature?.status === 'VERIFIED' && contract.partyASignature.mode === 'SIMPLE'
+    ? contract.partyASignature.simpleSignature?.confirmedAt
+    : undefined;
+  const partyBSignedAt = contract.partyBSignature?.verifiedAt;
+  const partyASignatureNotInPdf = showPdf && partyBSigned && !!simpleSignedAt && !!partyBSignedAt
+    && new Date(simpleSignedAt) > new Date(partyBSignedAt);
   // Khách hay cửa hàng ký trước đều được — khớp assertPartyACanSign ở backend
   const canSign = ['FINAL', 'SUCCESS'].includes(contract.status)
     && (partyBSigned || (!!contract.unsignedPdfUrl && !(isImported && contract.offlineSigned)));
@@ -331,6 +344,7 @@ export default function ContractAccessPage({ params }: { params: { token: string
     contract.updatedAt,
     contract.partyBSignature?.status,
     contract.partyASignature?.status,
+    reloadCount,
   ].join('|');
   const activeTab = einvoices.length > 0 ? tab : 'contract';
   const watermark =
@@ -371,7 +385,7 @@ export default function ContractAccessPage({ params }: { params: { token: string
           >
             Tải lại
           </Button>
-          {activeTab !== 'contract' ? null : isImported ? (
+          {activeTab !== 'contract' ? null : showPdf ? (
             <Button
               size="small"
               variant="outlined"
@@ -381,7 +395,7 @@ export default function ContractAccessPage({ params }: { params: { token: string
                   .catch((err) => toast.error(errMsg(err, 'Tải file thất bại')))}
               sx={{ textTransform: 'none', borderRadius: 2 }}
             >
-              Tải PDF
+              {partyBSigned ? 'Tải PDF đã ký' : 'Tải PDF'}
             </Button>
           ) : !isNew && (
             <Button
@@ -445,7 +459,7 @@ export default function ContractAccessPage({ params }: { params: { token: string
         {contract.status === 'FINAL' && (
           <Alert severity="success" sx={{ borderRadius: 3 }}>
             Đây là <b>bản hợp đồng chính thức</b>{contract.finalizedAt ? ` (chốt ngày ${new Date(contract.finalizedAt).toLocaleDateString('vi-VN')})` : ''}.
-            Nội dung không thể chỉnh sửa. Bạn có thể {isImported ? 'Tải PDF' : 'In / Lưu PDF'} để lưu trữ.
+            Nội dung không thể chỉnh sửa. Bạn có thể {!showPdf ? 'In / Lưu PDF' : partyBSigned ? 'Tải PDF đã ký' : 'Tải PDF'} để lưu trữ.
           </Alert>
         )}
         {contract.status === 'SUCCESS' && (
@@ -629,11 +643,17 @@ export default function ContractAccessPage({ params }: { params: { token: string
         <Paper elevation={0} sx={{ borderRadius: 4, border: '1px solid', borderColor: 'grey.200', overflow: 'hidden' }}>
           <Box sx={{ px: { xs: 2, md: 3 }, py: 1.5, borderBottom: '1px solid', borderColor: 'grey.200', bgcolor: 'grey.50' }}>
             <Typography variant="body2" sx={{ fontWeight: 700 }}>
-              {isNew ? 'Xem trước văn bản hợp đồng (tự cập nhật theo thông tin bạn điền)' : 'Văn bản hợp đồng'}
+              {isNew ? 'Xem trước văn bản hợp đồng (tự cập nhật theo thông tin bạn điền)' : showPdf && partyBSigned ? 'Văn bản hợp đồng (bản PDF cửa hàng đã ký số)' : 'Văn bản hợp đồng'}
             </Typography>
           </Box>
-          {isImported ? (
+          {showPdf ? (
             <Box sx={{ bgcolor: 'grey.100', p: { xs: 1, md: 2 } }}>
+              {partyASignatureNotInPdf && (
+                <Alert severity="info" sx={{ borderRadius: 3, mb: 1.5 }}>
+                  Chữ ký của bạn đã được ghi nhận và lưu kèm hợp đồng, không chèn vào file PDF để giữ nguyên
+                  hiệu lực chữ ký số của cửa hàng.
+                </Alert>
+              )}
               <PdfDocumentViewer load={loadPdf} reloadKey={pdfVersion} />
             </Box>
           ) : (
