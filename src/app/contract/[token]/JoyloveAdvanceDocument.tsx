@@ -1,6 +1,6 @@
 'use client';
 
-import { isShippingIncluded, numberToVietnameseWords } from './ContractDocument';
+import { isShippingIncluded, numberToVietnameseWords, partyATaxLabel } from './ContractDocument';
 import type { PartyASignature, PartyBSignature } from './ContractDocument';
 import SignatureSpace from './SignatureSpace';
 
@@ -28,6 +28,8 @@ export interface JoyloveDocData {
   totalAmount: number;
   partyA: DocParty;
   partyB: DocParty;
+  /** Không có (hợp đồng cũ / import) = in cả hai nhãn */
+  partyAType?: 'COMPANY' | 'INDIVIDUAL';
   technicalRequirements: string;
   paymentSchedule: { percent: number; timing: string }[];
   bankAccountNumber: string;
@@ -198,7 +200,7 @@ export default function JoyloveAdvanceDocument({
         <Label label="Tên pháp nhân/hộ kinh doanh/cá nhân ký hợp đồng">{dots(A?.name)}</Label>
         <Label label="Tên thương mại/nhãn hiệu sử dụng trong đơn hàng">JOYLOVE</Label>
         <Label label="Địa chỉ đăng ký">{dots(A?.address)}</Label>
-        <Label label="Mã số thuế / Số đăng ký / CCCD">{dots(A?.taxCode)}</Label>
+        <Label label={partyATaxLabel(data.partyAType, 'Mã số thuế / Số đăng ký')}>{dots(A?.taxCode)}</Label>
         <p style={S.line}>
           <b>Đại diện:</b> {dots(A?.representative, SHORT_DOTS)} &nbsp;&nbsp;&nbsp; Chức vụ: {dots(A?.position, SHORT_DOTS)}
         </p>

@@ -17,6 +17,7 @@ import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import { formatCurrency } from '@/lib/utils';
 import ContractDocument, {
+  partyATaxLabel,
   type ContractParty,
   type PublicContract,
 } from './ContractDocument';
@@ -579,7 +580,7 @@ export default function ContractAccessPage({ params }: { params: { token: string
               </Stack>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                 <TextField
-                  label="Mã số thuế / CCCD"
+                  label={partyATaxLabel(contract.partyAType)}
                   value={partyA.taxCode}
                   onChange={(e) => setPartyA((p) => ({ ...p, taxCode: e.target.value }))}
                   fullWidth

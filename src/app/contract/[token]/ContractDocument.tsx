@@ -86,6 +86,8 @@ export interface PublicContract {
   totalAmount: number;
   partyA: ContractParty;
   partyB: ContractParty;
+  /** Không có (hợp đồng cũ / import) = in cả hai nhãn */
+  partyAType?: 'COMPANY' | 'INDIVIDUAL';
   signPlace: string;
   signDate?: string;
   technicalRequirements: string;
@@ -238,7 +240,20 @@ const S: Record<string, React.CSSProperties> = {
   },
 };
 
-function PartyBlock({ title, party, isCompany }: { title: string; party: ContractParty; isCompany?: boolean }) {
+/** Nhãn giấy tờ của Bên A — Cá nhân: CCCD, Công ty: Mã số thuế, chưa chọn loại (hợp đồng cũ): cả hai */
+export function partyATaxLabel(partyAType?: 'COMPANY' | 'INDIVIDUAL', companyLabel = 'Mã số thuế'): string {
+  if (partyAType === 'INDIVIDUAL') return 'CCCD';
+  return partyAType === 'COMPANY' ? companyLabel : `${companyLabel} / CCCD`;
+}
+
+function PartyBlock({
+  title, party, taxLabel, isCompany,
+}: {
+  title: string;
+  party: ContractParty;
+  taxLabel: string;
+  isCompany?: boolean;
+}) {
   return (
     <div style={{ margin: '8px 0' }}>
       <p style={{ ...S.p, fontWeight: 700 }}>{title}</p>
@@ -253,7 +268,7 @@ function PartyBlock({ title, party, isCompany }: { title: string; party: Contrac
         Điện thoại: {dots(party?.phone, '……………………')} &nbsp;&nbsp;Email: {dots(party?.email, '……………………')}
       </p>
       <p style={S.indent}>
-        {isCompany ? 'Mã số thuế' : 'Mã số thuế / CCCD'}: {dots(party?.taxCode, '……………………')}
+        {taxLabel}: {dots(party?.taxCode, '……………………')}
       </p>
     </div>
   );
@@ -297,8 +312,8 @@ export default function ContractDocument({
           {dots(data.signPlace)}, chúng tôi gồm:
         </p>
 
-        <PartyBlock title="BÊN A (BÊN ĐẶT HÀNG):" party={data.partyA} />
-        <PartyBlock title="BÊN B (BÊN THIẾT KẾ VÀ SẢN XUẤT):" party={data.partyB} isCompany />
+        <PartyBlock title="BÊN A (BÊN ĐẶT HÀNG):" party={data.partyA} taxLabel={partyATaxLabel(data.partyAType)} />
+        <PartyBlock title="BÊN B (BÊN THIẾT KẾ VÀ SẢN XUẤT):" party={data.partyB} taxLabel="Mã số thuế" isCompany />
 
         <p style={S.p}>Sau khi bàn bạc, hai bên thống nhất ký kết hợp đồng với các điều khoản sau:</p>
 
