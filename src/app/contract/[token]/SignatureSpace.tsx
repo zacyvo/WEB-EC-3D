@@ -1,4 +1,4 @@
-import type { PartyASignature } from './ContractDocument';
+import type { PartyASignature, PartyBSignature } from './ContractDocument';
 
 /**
  * Khoảng ký tên dưới "ĐẠI DIỆN BÊN A/B" trên văn bản hợp đồng. Chưa ký → để trống; ký đơn giản →
@@ -8,12 +8,12 @@ export default function SignatureSpace({
   signature,
   height,
 }: {
-  /** Chữ ký Bên B cũng dùng được — là tập con của PartyASignature (chỉ có ký số) */
-  signature?: PartyASignature;
+  signature?: PartyASignature & Pick<PartyBSignature, 'signMethod'>;
   height: number;
 }) {
   const verified = signature?.status === 'VERIFIED' ? signature : undefined;
   const simple = verified?.simpleSignature;
+  const onPaper = verified?.mode === 'PAPER' || verified?.signMethod === 'PAPER_COPY';
   const signedAt = verified?.signingTime ?? verified?.verifiedAt;
 
   return (
@@ -27,7 +27,7 @@ export default function SignatureSpace({
         />
       ) : verified && (
         <div style={{ border: '1px solid #b91c1c', color: '#b91c1c', padding: '4px 8px', fontSize: 11, lineHeight: 1.4, maxWidth: 220 }}>
-          Đã ký số{verified.signerCertCN && <> bởi <b>{verified.signerCertCN}</b></>}
+          {onPaper ? 'Đã ký trên bản giấy' : 'Đã ký số'}{verified.signerCertCN && <> bởi <b>{verified.signerCertCN}</b></>}
           {signedAt && <><br />{new Date(signedAt).toLocaleString('vi-VN')}</>}
         </div>
       )}

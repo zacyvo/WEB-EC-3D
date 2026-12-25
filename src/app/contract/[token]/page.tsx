@@ -23,6 +23,7 @@ import ContractDocument, {
 } from './ContractDocument';
 import JoyloveAdvanceDocument from './JoyloveAdvanceDocument';
 import DocumentSigningSection from './DocumentSigningSection';
+import SignedCopySection from './SignedCopySection';
 import ContractAddenda from './ContractAddenda';
 import PdfDocumentViewer from '@/components/pdf/PdfDocumentViewer';
 import ContractEInvoices, { type ContractEInvoice } from './ContractEInvoices';
@@ -318,6 +319,7 @@ export default function ContractAccessPage({ params }: { params: { token: string
   const statusMeta = STATUS_META[contract.status];
   const isNew = contract.status === 'NEW';
   const isImported = contract.source === 'IMPORTED';
+  const partyASigned = contract.partyASignature?.status === 'VERIFIED';
   const partyBSigned = contract.partyBSignature?.status === 'VERIFIED';
   // Cửa hàng đã ký số → khách xem/tải đúng file PDF đã ký, không dựng lại văn bản từ template (bản
   // dựng lại không có chữ ký số). HĐ đã hủy vẫn hiện bản dựng lại để có chữ chìm "ĐÃ HỦY".
@@ -327,11 +329,14 @@ export default function ContractAccessPage({ params }: { params: { token: string
     ? contract.partyASignature.simpleSignature?.confirmedAt
     : undefined;
   const partyBSignedAt = contract.partyBSignature?.verifiedAt;
-  const partyASignatureNotInPdf = showPdf && partyBSigned && !!simpleSignedAt && !!partyBSignedAt
+  const partyASignatureNotInPdf = showPdf && !contract.signedCopy && partyBSigned && !!simpleSignedAt && !!partyBSignedAt
     && new Date(simpleSignedAt) > new Date(partyBSignedAt);
   // Khách hay cửa hàng ký trước đều được — khớp assertPartyACanSign ở backend
   const canSign = ['FINAL', 'SUCCESS'].includes(contract.status)
     && (partyBSigned || (!!contract.unsignedPdfUrl && !(isImported && contract.offlineSigned)));
+  // Khớp submitByCustomer ở backend (contract-signed-copy.service.ts)
+  const canSendSignedCopy = ['FINAL', 'SUCCESS'].includes(contract.status)
+    && !contract.signedCopy && !contract.offlineSigned && !(partyASigned && partyBSigned);
   const pdfFileName = `hop-dong-${contract.contractNo.replace(/\//g, '-')}.pdf`;
   const loadPdf = async () =>
     (await contractApi.get(`/contracts/public/${token}/document/view`, {
@@ -344,6 +349,7 @@ export default function ContractAccessPage({ params }: { params: { token: string
     contract.updatedAt,
     contract.partyBSignature?.status,
     contract.partyASignature?.status,
+    contract.signedCopy?.uploadedAt,
     reloadCount,
   ].join('|');
   const activeTab = einvoices.length > 0 ? tab : 'contract';
@@ -487,7 +493,13 @@ export default function ContractAccessPage({ params }: { params: { token: string
           </Alert>
         )}
 
-        {canSign && (
+        {contract.signedCopy && ['FINAL', 'SUCCESS'].includes(contract.status) && (
+          <Alert severity="success" sx={{ borderRadius: 3 }}>
+            <b>Hai bên đã ký hợp đồng.</b> Bấm &quot;Tải PDF đã ký&quot; để lưu bản có đủ chữ ký.
+          </Alert>
+        )}
+
+        {canSign && contract.partyASignature?.mode !== 'PAPER' && (
           <DocumentSigningSection
             basePath={`/contracts/public/${token}`}
             partyASignature={contract.partyASignature}
@@ -497,6 +509,10 @@ export default function ContractAccessPage({ params }: { params: { token: string
             authHeaders={authHeaders}
             onSigned={applyContract}
           />
+        )}
+
+        {canSendSignedCopy && (
+          <SignedCopySection token={token} contract={contract} authHeaders={authHeaders} onUploaded={applyContract} />
         )}
 
         {/* Tóm tắt giá trị — HĐ import không có danh sách sản phẩm, chi tiết nằm trong file PDF */}

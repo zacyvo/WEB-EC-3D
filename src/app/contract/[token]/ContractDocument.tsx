@@ -46,11 +46,14 @@ export interface PaymentInstallment {
 // ── Ký số (PAdES) ──────────────────────────────────────────────────────────
 
 export type PartySignatureStatus = 'PENDING' | 'UPLOADED' | 'VERIFIED' | 'REJECTED';
-export type SignatureMode = 'PKI' | 'SIMPLE';
+/** PAPER: ghi nhận theo bản hợp đồng đã ký tải lên */
+export type SignatureMode = 'PKI' | 'SIMPLE' | 'PAPER';
 export type SimpleSignatureMethod = 'DRAWN' | 'TYPED';
 
 export interface PartyBSignature {
   status: PartySignatureStatus;
+  /** PAPER_COPY: ghi nhận theo bản hợp đồng đã ký tải lên — các giá trị khác là ký số */
+  signMethod?: string;
   signerCertCN?: string;
   signingTime?: string;
   verifiedAt?: string;
@@ -106,6 +109,15 @@ export interface PublicContract {
   unsignedPdfUrl?: string;
   partyBSignature?: PartyBSignature;
   partyASignature?: PartyASignature;
+  /** Bản hợp đồng đủ chữ ký hai bên cửa hàng đã tải lên / xác nhận */
+  signedCopy?: { originalFileName: string; uploadedAt: string };
+  /** Bản đã ký khách gửi gần nhất */
+  customerSignedCopy?: {
+    originalFileName: string;
+    uploadedAt: string;
+    reviewStatus: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'SUPERSEDED';
+    rejectReason?: string;
+  };
   /** Phụ lục sửa đổi, bổ sung đã chốt / đã hủy (bản nháp không trả về) */
   addenda?: PublicContractAddendum[];
   /** Tổng giá trị phụ lục đã chốt */
